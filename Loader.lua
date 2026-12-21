@@ -6,14 +6,9 @@ local HUB_LOGO = "rbxassetid://75850663384500"
 local GUI_NAME = "NhoiiiXHubSelector"
 
 local GameList = {
-    [114326934417838] = "https://vxezestudio.online/api/scripts/script_7duMHGZTfKaWU/stream/init", -- Break and Steal an Egg
-    [113290951185459] = "https://vxezestudio.online/api/scripts/script_82HVMJlLn6Omw/stream/init", -- Anime Dice
     [142823291] = "https://vxezestudio.online/api/scripts/script_r0VeAauEuUxPg/stream/init", -- Murder Mystery 2
-    [9872472334] = "https://api.xhider.xyz/files/v4/loaders/4955e760c9f9b495f25dcdb2ea54d7e5.lua", -- Evade
     [13772394625] = "https://api.xhider.xyz/files/v4/loaders/b264cc179514f7b3b7115beddfa456d9.lua", -- Blade Ball
     [10260193230] = "https://vxezestudio.online/api/scripts/script_5daKaeLU3NWyw/stream/init", -- Meme Sea
-    [98502499119821] = "HEAVYWEIGHT_FISHING_SELECTOR", -- Heavyweight Fishing
-    [107778070777162] = "STEAL_EGG_SELECTOR", -- Steal A Egg
     [85211729168715] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
     [79091703265657] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
     [100117331123089] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
@@ -219,30 +214,6 @@ if url == "BLOX_FRUITS_SELECTOR" then
         {
             label = "NhoiiiX - RedZ",
             url = "https://vxezestudio.online/api/scripts/script_Y7S0cvMC4mGj7/stream/init"
-        },
-    })
-
-elseif url == "STEAL_EGG_SELECTOR" then
-    showSelector("NhoiiiX - Steal A Egg", {
-        {
-            label = "NhoiiiX SAE - V1",
-            url = "https://vxezestudio.online/api/scripts/script_LlZrCUbDIL2mG/stream/init"
-        },
-        {
-            label = "NhoiiiX - Hop",
-            url = "https://raw.githubusercontent.com/NhoiiiXTyrant/nhoiiix-heavyweight-fishing/refs/heads/main/loader.lua"
-        },
-    })
-
-elseif url == "HEAVYWEIGHT_FISHING_SELECTOR" then
-    showSelector("NhoiiiX - Heavyweight Fishing", {
-        {
-            label = "NhoiiiX - V1",
-            url = "https://vxezestudio.online/api/scripts/script_58QYU7BTt9Dg/stream/init"
-        },
-        {
-            label = "NhoiiiX - Premium",
-            url = "https://vxezestudio.online/api/scripts/script_aVqhlNnUgiodZ/stream/init"
         },
     })
 
