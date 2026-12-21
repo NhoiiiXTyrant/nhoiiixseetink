@@ -7,8 +7,6 @@ local GUI_NAME = "NhoiiiXHubSelector"
 
 local GameList = {
     [80469437126309] = "https://vxezestudio.online/api/scripts/script_r0VeAauEuUxPg/stream/init", -- Murder Mystery 2
-    [13772394625] = "https://api.xhider.xyz/files/v4/loaders/b264cc179514f7b3b7115beddfa456d9.lua", -- Blade Ball
-    [10260193230] = "https://vxezestudio.online/api/scripts/script_5daKaeLU3NWyw/stream/init", -- Meme Sea
     [85211729168715] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
     [79091703265657] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
     [100117331123089] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
