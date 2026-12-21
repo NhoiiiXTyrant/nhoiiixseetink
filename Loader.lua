@@ -1,31 +1,64 @@
+
 local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
 local lp = Players.LocalPlayer
 local pid = game.PlaceId
 
 local HUB_LOGO = "rbxassetid://75850663384500"
 local GUI_NAME = "NhoiiiXHubSelector"
 
+local BG = Color3.fromRGB(12, 14, 24)
+local CARD = Color3.fromRGB(22, 27, 42)
+local CYAN = Color3.fromRGB(0, 220, 255)
+local PURPLE = Color3.fromRGB(135, 75, 255)
+
 local GameList = {
-    [80469437126309] = "https://vxezestudio.online/api/scripts/script_r0VeAauEuUxPg/stream/init", -- Murder Mystery 2
-    [85211729168715] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
-    [79091703265657] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
-    [100117331123089] = "BLOX_FRUITS_SELECTOR", -- Blox Fruit
+    [80469437126309] = "https://vxezestudio.online/api/scripts/script_r0VeAauEuUxPg/stream/init",
+    [13772394625] = "https://api.xhider.xyz/files/v4/loaders/b264cc179514f7b3b7115beddfa456d9.lua",
+    [10260193230] = "https://vxezestudio.online/api/scripts/script_5daKaeLU3NWyw/stream/init",
+
+    [85211729168715] = "BLOX_FRUITS_SELECTOR",
+    [79091703265657] = "BLOX_FRUITS_SELECTOR",
+    [100117331123089] = "BLOX_FRUITS_SELECTOR",
 }
 
-local function loadUrl(url)
-    local ok, err = pcall(function()
-        local source = game:HttpGet(url)
-        local fn, compileErr = loadstring(source)
-        assert(fn, compileErr or "Unable to compile the script")
-        fn()
-    end)
+local function create(class, props, parent)
+    local obj = Instance.new(class)
 
-    if not ok then
-        warn("NhoiiiX Hub load error:", err)
+    for key, value in pairs(props or {}) do
+        obj[key] = value
     end
+
+    obj.Parent = parent
+    return obj
 end
 
--- Xoá bảng chọn cũ (ở mọi nơi có thể đã gắn trước đó)
+local function round(obj, radius)
+    create("UICorner", {
+        CornerRadius = UDim.new(0, radius)
+    }, obj)
+end
+
+local function outline(obj, color, transparency)
+    return create("UIStroke", {
+        Color = color,
+        Transparency = transparency or 0,
+        Thickness = 1
+    }, obj)
+end
+
+local function tween(obj, duration, properties)
+    local t = TweenService:Create(
+        obj,
+        TweenInfo.new(duration, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+        properties
+    )
+    t:Play()
+    return t
+end
+
 local function destroyOld()
     local containers = {}
 
@@ -34,9 +67,11 @@ local function destroyOld()
             table.insert(containers, gethui())
         end
     end)
+
     pcall(function()
         table.insert(containers, game:GetService("CoreGui"))
     end)
+
     table.insert(containers, lp:WaitForChild("PlayerGui"))
 
     for _, container in ipairs(containers) do
@@ -49,8 +84,7 @@ local function destroyOld()
     end
 end
 
--- Gắn GUI vào gethui/CoreGui trước (ít bị game che hoặc xoá), lỗi thì dùng PlayerGui
-local function mountGui(gui)
+local function mount(gui)
     local ok = pcall(function()
         if gethui then
             gui.Parent = gethui()
@@ -64,143 +98,370 @@ local function mountGui(gui)
     end
 end
 
--- Chữ tự co lại cho vừa khung, không bị tràn/cắt
-local function fitText(label, maxSize)
-    label.TextScaled = true
+local function loadUrl(url)
+    local ok, err = pcall(function()
+        local source = game:HttpGet(url)
+        local fn, compileErr = loadstring(source)
 
-    local constraint = Instance.new("UITextSizeConstraint")
-    constraint.MaxTextSize = maxSize
-    constraint.MinTextSize = 9
-    constraint.Parent = label
+        assert(fn, compileErr or "Compile error")
+        fn()
+    end)
+
+    if not ok then
+        warn("[NhoiiiX] Load error:", err)
+    end
 end
 
-local function showSelector(titleText, options, statusText)
+local function showSelector(titleText, options, initialStatus)
     destroyOld()
 
-    local BUTTON_H = 42
-    local GAP = 8
-    local TOP = 50
-    local STATUS_H = 20
+    local gui = create("ScreenGui", {
+        Name = GUI_NAME,
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 999,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    })
 
-    local frameH = TOP + #options * (BUTTON_H + GAP) + STATUS_H + 10
+    mount(gui)
 
-    local gui = Instance.new("ScreenGui")
-    gui.Name = GUI_NAME
-    gui.ResetOnSpawn = false
-    gui.IgnoreGuiInset = true
-    gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    gui.DisplayOrder = 999
-    mountGui(gui)
+    -- Main
+    local main = create("Frame", {
+        Name = "Main",
+        Size = UDim2.fromOffset(350, 355),
+        Position = UDim2.new(0.5, -175, 0.5, -177),
+        BackgroundColor3 = BG,
+        BorderSizePixel = 0,
+        Active = true,
+        ZIndex = 1
+    }, gui)
 
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.fromOffset(280, frameH)
-    frame.Position = UDim2.new(0.5, -140, 0.5, -math.floor(frameH / 2))
-    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-    frame.BorderSizePixel = 0
-    frame.Active = true
-    frame.Parent = gui
+    round(main, 16)
+    outline(main, CYAN, 0.45)
 
-    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 12)
+    create("UIGradient", {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 29, 48)),
+            ColorSequenceKeypoint.new(1, BG)
+        }),
+        Rotation = 45
+    }, main)
 
-    local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, -50, 0, 45)
-    title.Position = UDim2.fromOffset(10, 0)
-    title.BackgroundTransparency = 1
-    title.Text = titleText
-    title.TextColor3 = Color3.new(1, 1, 1)
-    title.TextSize = 18
-    title.Font = Enum.Font.GothamBold
-    title.Parent = frame
-    fitText(title, 18)
+    -- Header
+    local header = create("Frame", {
+        Size = UDim2.new(1, 0, 0, 90),
+        BackgroundTransparency = 1,
+        Active = false,
+        ZIndex = 2
+    }, main)
 
-    local closeButton = Instance.new("TextButton")
-    closeButton.Size = UDim2.fromOffset(28, 28)
-    closeButton.Position = UDim2.new(1, -36, 0, 8)
-    closeButton.BackgroundColor3 = Color3.fromRGB(45, 45, 60)
-    closeButton.BorderSizePixel = 0
-    closeButton.Text = "X"
-    closeButton.TextColor3 = Color3.new(1, 1, 1)
-    closeButton.TextSize = 14
-    closeButton.Font = Enum.Font.GothamBold
-    closeButton.Parent = frame
+    local logo = create("ImageLabel", {
+        Size = UDim2.fromOffset(55, 55),
+        Position = UDim2.fromOffset(15, 14),
+        BackgroundColor3 = CARD,
+        Image = HUB_LOGO,
+        ScaleType = Enum.ScaleType.Fit,
+        ZIndex = 3
+    }, header)
 
-    Instance.new("UICorner", closeButton).CornerRadius = UDim.new(0, 6)
+    round(logo, 12)
+    outline(logo, CYAN, 0.3)
 
-    closeButton.Activated:Connect(function()
+    local title = create("TextLabel", {
+        Size = UDim2.new(1, -115, 0, 30),
+        Position = UDim2.fromOffset(82, 17),
+        BackgroundTransparency = 1,
+        Text = "NhoiiiX Hub",
+        TextColor3 = Color3.new(1, 1, 1),
+        TextSize = 21,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 3
+    }, header)
+
+    create("UIGradient", {
+        Color = ColorSequence.new(CYAN, PURPLE)
+    }, title)
+
+    create("TextLabel", {
+        Size = UDim2.new(1, -110, 0, 20),
+        Position = UDim2.fromOffset(83, 47),
+        BackgroundTransparency = 1,
+        Text = titleText or "Select your hub",
+        TextColor3 = Color3.fromRGB(155, 165, 190),
+        TextSize = 11,
+        Font = Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 3
+    }, header)
+
+    -- Close
+    local close = create("TextButton", {
+        Size = UDim2.fromOffset(29, 29),
+        Position = UDim2.new(1, -40, 0, 12),
+        BackgroundColor3 = Color3.fromRGB(48, 30, 43),
+        Text = "×",
+        TextColor3 = Color3.fromRGB(255, 105, 130),
+        TextSize = 22,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = true,
+        Active = true,
+        Selectable = true,
+        ZIndex = 10
+    }, header)
+
+    round(close, 8)
+
+    close.Activated:Connect(function()
+        tween(main, 0.2, {
+            Size = UDim2.fromOffset(0, 0)
+        })
+
+        task.wait(0.2)
         gui:Destroy()
     end)
 
-    local status = Instance.new("TextLabel")
-    status.Size = UDim2.new(1, -20, 0, STATUS_H)
-    status.Position = UDim2.fromOffset(10, frameH - STATUS_H - 10)
-    status.BackgroundTransparency = 1
-    status.Text = statusText or "Select a version"
-    status.TextColor3 = Color3.fromRGB(190, 190, 200)
-    status.TextSize = 12
-    status.Font = Enum.Font.Gotham
-    status.Parent = frame
-    fitText(status, 12)
+    -- Separator
+    create("Frame", {
+        Size = UDim2.new(1, -30, 0, 1),
+        Position = UDim2.fromOffset(15, 88),
+        BackgroundColor3 = CYAN,
+        BackgroundTransparency = 0.5,
+        BorderSizePixel = 0,
+        ZIndex = 3
+    }, main)
 
-    -- Chặn bấm nhiều lần / bấm nút khác trong lúc đang tải
+    -- Section
+    create("TextLabel", {
+        Size = UDim2.new(1, -30, 0, 25),
+        Position = UDim2.fromOffset(15, 96),
+        BackgroundTransparency = 1,
+        Text = "AVAILABLE HUBS",
+        TextColor3 = CYAN,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 3
+    }, main)
+
+    -- Scrolling list
+    local list = create("ScrollingFrame", {
+        Name = "HubList",
+        Size = UDim2.new(1, -30, 0, 175),
+        Position = UDim2.fromOffset(15, 124),
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        ScrollBarThickness = 4,
+        ScrollBarImageColor3 = CYAN,
+        CanvasSize = UDim2.new(0, 0, 0, 0),
+        AutomaticCanvasSize = Enum.AutomaticSize.Y,
+        ScrollingEnabled = true,
+        Active = true,
+        ZIndex = 3
+    }, main)
+
+    create("UIPadding", {
+        PaddingBottom = UDim.new(0, 5),
+        PaddingRight = UDim.new(0, 5)
+    }, list)
+
+    create("UIListLayout", {
+        Padding = UDim.new(0, 9),
+        SortOrder = Enum.SortOrder.LayoutOrder
+    }, list)
+
+    -- Status
+    local status = create("TextLabel", {
+        Size = UDim2.new(1, -30, 0, 25),
+        Position = UDim2.new(0, 15, 1, -34),
+        BackgroundTransparency = 1,
+        Text = initialStatus or "● Select a hub to continue",
+        TextColor3 = Color3.fromRGB(145, 160, 185),
+        TextSize = 11,
+        Font = Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        ZIndex = 4
+    }, main)
+
     local busy = false
 
-    local function makeButton(label, y, url)
-        local button = Instance.new("TextButton")
-        button.Size = UDim2.new(1, -30, 0, BUTTON_H)
-        button.Position = UDim2.new(0, 15, 0, y)
-        button.BackgroundColor3 = Color3.fromRGB(75, 95, 220)
-        button.BorderSizePixel = 0
-        button.AutoButtonColor = true
-        button.Text = label
-        button.TextColor3 = Color3.new(1, 1, 1)
-        button.TextSize = 15
-        button.Font = Enum.Font.GothamBold
-        button.Parent = frame
-        fitText(button, 15)
+    local function makeButton(option, index)
+        local button = create("TextButton", {
+            Name = "Hub_" .. index,
+            Size = UDim2.new(1, -5, 0, 48),
+            BackgroundColor3 = CARD,
+            BorderSizePixel = 0,
+            Text = "",
+            AutoButtonColor = false,
+            Active = true,
+            Selectable = true,
+            LayoutOrder = index,
+            ZIndex = 4
+        }, list)
 
-        Instance.new("UICorner", button).CornerRadius = UDim.new(0, 8)
+        round(button, 10)
+        local border = outline(button, Color3.fromRGB(60, 80, 110), 0.4)
+
+        create("TextLabel", {
+            Size = UDim2.fromOffset(30, 30),
+            Position = UDim2.fromOffset(10, 9),
+            BackgroundColor3 = Color3.fromRGB(25, 60, 80),
+            Text = string.format("%02d", index),
+            TextColor3 = CYAN,
+            TextSize = 11,
+            Font = Enum.Font.GothamBold,
+            Active = false,
+            ZIndex = 5
+        }, button)
+
+        create("TextLabel", {
+            Size = UDim2.new(1, -85, 1, 0),
+            Position = UDim2.fromOffset(50, 0),
+            BackgroundTransparency = 1,
+            Text = option.label,
+            TextColor3 = Color3.fromRGB(235, 240, 255),
+            TextSize = 13,
+            Font = Enum.Font.GothamBold,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            Active = false,
+            ZIndex = 5
+        }, button)
+
+        create("TextLabel", {
+            Size = UDim2.fromOffset(25, 35),
+            Position = UDim2.new(1, -33, 0.5, -17),
+            BackgroundTransparency = 1,
+            Text = "›",
+            TextColor3 = CYAN,
+            TextSize = 27,
+            Font = Enum.Font.GothamBold,
+            Active = false,
+            ZIndex = 5
+        }, button)
+
+        button.MouseEnter:Connect(function()
+            if not busy then
+                tween(button, 0.15, {
+                    BackgroundColor3 = Color3.fromRGB(30, 48, 68)
+                })
+                tween(border, 0.15, {
+                    Color = CYAN,
+                    Transparency = 0
+                })
+            end
+        end)
+
+        button.MouseLeave:Connect(function()
+            tween(button, 0.15, {
+                BackgroundColor3 = CARD
+            })
+            tween(border, 0.15, {
+                Color = Color3.fromRGB(60, 80, 110),
+                Transparency = 0.4
+            })
+        end)
 
         button.Activated:Connect(function()
-            if busy then
-                return
-            end
+            if busy then return end
             busy = true
 
-            button.Text = "Loading..."
-            status.Text = "Loading the selected version..."
+            status.Text = "● Loading " .. option.label .. "..."
+            status.TextColor3 = CYAN
 
-            local ok, err = pcall(function()
-                local source = game:HttpGet(url)
-                local fn, compileErr = loadstring(source)
-                assert(fn, compileErr or "Could not compile the script")
+            task.spawn(function()
+                local ok, err = pcall(function()
+                    local source = game:HttpGet(option.url)
+                    local fn, compileErr = loadstring(source)
+                    assert(fn, compileErr or "Compile error")
 
-                gui:Destroy()
-                fn()
-            end)
+                    gui:Destroy()
+                    fn()
+                end)
 
-            if not ok then
-                warn("NhoiiiX Hub load error:", err)
+                if not ok then
+                    warn("[NhoiiiX] Load error:", err)
 
-                -- Chỉ khôi phục nút khi bảng chọn còn tồn tại (tải/biên dịch thất bại)
-                if gui.Parent then
-                    busy = false
-                    button.Text = label
-                    status.Text = "Download failed, please try again"
+                    if gui.Parent then
+                        busy = false
+                        status.Text = "● Failed to load! Try again."
+                        status.TextColor3 = Color3.fromRGB(255, 100, 120)
+                    end
                 end
-            end
+            end)
         end)
     end
 
     for index, option in ipairs(options) do
-        makeButton(option.label, TOP + (index - 1) * (BUTTON_H + GAP), option.url)
+        makeButton(option, index)
     end
+
+    if #options == 0 then
+        create("TextLabel", {
+            Size = UDim2.new(1, -10, 0, 70),
+            BackgroundTransparency = 1,
+            Text = "Game not supported",
+            TextColor3 = Color3.fromRGB(160, 165, 185),
+            TextSize = 13,
+            Font = Enum.Font.Gotham,
+            ZIndex = 4
+        }, list)
+    end
+
+    -- Drag: chỉ kéo bằng vùng header trống, không dùng InputChanged toàn cục
+    local dragging = false
+    local dragStart
+    local startPosition
+    local dragInput
+
+    header.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+            or input.UserInputType == Enum.UserInputType.Touch then
+
+            dragging = true
+            dragStart = input.Position
+            startPosition = main.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (
+            input.UserInputType == Enum.UserInputType.MouseMovement
+            or input.UserInputType == Enum.UserInputType.Touch
+        ) then
+            local delta = input.Position - dragStart
+
+            main.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
+
+    -- Intro
+    local originalSize = main.Size
+    main.Size = UDim2.fromOffset(0, 0)
+
+    tween(main, 0.4, {
+        Size = originalSize
+    })
 end
 
+-- Router
 local url = GameList[pid]
-print("NhoiiiX Hub | PlaceId:", pid, "| entry:", url)
+
+print("[NhoiiiX] PlaceId:", pid)
 
 if url == "BLOX_FRUITS_SELECTOR" then
-    showSelector("NhoiiiX - Blox Fruits", {
+
+    showSelector("Blox Fruits | Choose your hub", {
         {
             label = "Aimbot PVP",
             url = "https://vxezestudio.online/api/scripts/script_Pa7uy5Z0mpKdN/stream/init"
@@ -208,13 +469,18 @@ if url == "BLOX_FRUITS_SELECTOR" then
         {
             label = "NhoiiiX - RedZ",
             url = "https://vxezestudio.online/api/scripts/script_KSNOqPAlOI2lc/stream/init"
-        },
+        }
     })
 
 elseif url then
     loadUrl(url)
 
 else
-    warn("Game not supported. PlaceId:", pid)
-    showSelector("NhoiiiX Hub", {}, "Game chưa hỗ trợ - PlaceId: " .. tostring(pid))
+    warn("[NhoiiiX] Unsupported PlaceId:", pid)
+
+    showSelector(
+        "Game not supported",
+        {},
+        "PlaceId: " .. tostring(pid)
+    )
 end
