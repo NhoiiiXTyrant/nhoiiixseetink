@@ -19,7 +19,7 @@ local GameList = {
     [13772394625] = "https://api.xhider.xyz/files/v4/loaders/b264cc179514f7b3b7115beddfa456d9.lua",
     [10260193230] = "https://vxezestudio.online/api/scripts/script_5daKaeLU3NWyw/stream/init",
     [2753915549] = "BLOX_FRUITS_SELECTOR", -- sea 1
-    [79091703265657] = "BLOX_FRUITS_SELECTOR",
+    [4442272183] = "BLOX_FRUITS_SELECTOR",
     [7449423635] = "BLOX_FRUITS_SELECTOR",
 }
 
