@@ -20,7 +20,7 @@ local GameList = {
     [10260193230] = "https://vxezestudio.online/api/scripts/script_5daKaeLU3NWyw/stream/init",
     [85211729168715] = "BLOX_FRUITS_SELECTOR",
     [79091703265657] = "BLOX_FRUITS_SELECTOR",
-    [100117331123089] = "BLOX_FRUITS_SELECTOR",
+    [7449423635] = "BLOX_FRUITS_SELECTOR",
 }
 
 local function create(class, props, parent)
