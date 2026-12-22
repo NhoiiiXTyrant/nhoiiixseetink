@@ -18,9 +18,12 @@ local GameList = {
     [80469437126309] = "https://vxezestudio.online/api/scripts/script_r0VeAauEuUxPg/stream/init",
     [13772394625] = "https://api.xhider.xyz/files/v4/loaders/b264cc179514f7b3b7115beddfa456d9.lua",
     [10260193230] = "https://vxezestudio.online/api/scripts/script_5daKaeLU3NWyw/stream/init",
-    [2753915549] = "BLOX_FRUITS_SELECTOR", -- sea 1
-    [4442272183] = "BLOX_FRUITS_SELECTOR", -- sea 2
-    [7449423635] = "BLOX_FRUITS_SELECTOR", -- sea 3
+    [2753915549] = "BLOX_FRUITS_SELECTOR", 
+    [4442272183] = "BLOX_FRUITS_SELECTOR", 
+    [7449423635] = "BLOX_FRUITS_SELECTOR", 
+    [85211729168715] = "BLOX_FRUITS_SELECTOR",
+    [79091703265657] = "BLOX_FRUITS_SELECTOR",
+    [100117331123089] = "BLOX_FRUITS_SELECTOR",
 }
 
 local function create(class, props, parent)
