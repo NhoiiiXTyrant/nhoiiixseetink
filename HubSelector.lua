@@ -4,6 +4,7 @@
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 
 local LP = Players.LocalPlayer
 local GUI_NAME = "NhoiiiXHubSelector"
@@ -52,7 +53,8 @@ local function showSelector(titleText, options)
         Size = UDim2.fromOffset(310, 285),
         Position = UDim2.new(0.5, -155, 0.5, -142),
         BackgroundColor3 = BG,
-        BorderSizePixel = 0
+        BorderSizePixel = 0,
+        Active = true
     }, gui)
 
     corner(main, 15)
@@ -63,14 +65,23 @@ local function showSelector(titleText, options)
         Thickness = 1
     }, main)
 
+    -- Drag header
+    local header = create("Frame", {
+        Name = "DragHeader",
+        Size = UDim2.new(1, -48, 0, 65),
+        Position = UDim2.fromOffset(0, 0),
+        BackgroundTransparency = 1,
+        Active = true
+    }, main)
+
     -- Logo
-    local logo = create("ImageLabel", {
+    create("ImageLabel", {
         Size = UDim2.fromOffset(48, 48),
         Position = UDim2.fromOffset(15, 12),
         BackgroundTransparency = 1,
         Image = LOGO,
         ScaleType = Enum.ScaleType.Fit
-    }, main)
+    }, header)
 
     -- Title
     create("TextLabel", {
@@ -82,7 +93,7 @@ local function showSelector(titleText, options)
         TextSize = 19,
         Font = Enum.Font.GothamBold,
         TextXAlignment = Enum.TextXAlignment.Left
-    }, main)
+    }, header)
 
     create("TextLabel", {
         Size = UDim2.new(1, -100, 0, 20),
@@ -93,7 +104,49 @@ local function showSelector(titleText, options)
         TextSize = 10,
         Font = Enum.Font.Gotham,
         TextXAlignment = Enum.TextXAlignment.Left
-    }, main)
+    }, header)
+
+    -- Drag logic
+    local dragging = false
+    local dragInput
+    local dragStart
+    local startPosition
+
+    header.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+
+            dragging = true
+            dragStart = input.Position
+            startPosition = main.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    header.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and input == dragInput then
+            local delta = input.Position - dragStart
+
+            main.Position = UDim2.new(
+                startPosition.X.Scale,
+                startPosition.X.Offset + delta.X,
+                startPosition.Y.Scale,
+                startPosition.Y.Offset + delta.Y
+            )
+        end
+    end)
 
     -- Close button
     local close = create("TextButton", {
@@ -139,6 +192,7 @@ local function showSelector(titleText, options)
         SortOrder = Enum.SortOrder.LayoutOrder
     }, list)
 
+    -- Status
     local status = create("TextLabel", {
         Size = UDim2.new(1, -30, 0, 20),
         Position = UDim2.new(0, 15, 1, -27),
@@ -217,21 +271,26 @@ local function showSelector(titleText, options)
             end
 
             busy = true
-            status.Text = "● Loading " .. option.label .. "..."
+            status.Text = "● Loading " .. (option.label or "Hub") .. "..."
             status.TextColor3 = CYAN
 
             task.spawn(function()
                 local ok, err = pcall(option.onSelect)
 
-                if not ok then
-                    warn("[NhoiiiX] " .. tostring(err))
-                    busy = false
+                busy = false
 
-                    if gui.Parent then
-                        status.Text = "● Failed - Try again"
-                        status.TextColor3 =
-                            Color3.fromRGB(255, 100, 120)
-                    end
+                if not gui.Parent then
+                    return
+                end
+
+                if ok then
+                    status.Text = "● Hub loaded"
+                    status.TextColor3 = Color3.fromRGB(100, 255, 160)
+                else
+                    warn("[NhoiiiX] " .. tostring(err))
+
+                    status.Text = "● Failed - Try again"
+                    status.TextColor3 = Color3.fromRGB(255, 100, 120)
                 end
             end)
         end)
@@ -243,7 +302,11 @@ local function showSelector(titleText, options)
 
     TweenService:Create(
         main,
-        TweenInfo.new(0.35, Enum.EasingStyle.Quart, Enum.EasingDirection.Out),
+        TweenInfo.new(
+            0.35,
+            Enum.EasingStyle.Quart,
+            Enum.EasingDirection.Out
+        ),
         {Size = originalSize}
     ):Play()
 
