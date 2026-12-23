@@ -465,11 +465,11 @@ if url == "BLOX_FRUITS_SELECTOR" then
 
     showSelector("Blox Fruits | Choose your hub", {
         {
-            label = "Aimbot PVP",
+            label = "Aimbot - PVP",
             url = "https://vxezestudio.online/api/scripts/script_Pa7uy5Z0mpKdN/stream/init"
         },
         {
-            label = "NhoiiiX - RedZ",
+            label = "Main - Fram",
             url = "https://vxezestudio.online/api/scripts/script_KSNOqPAlOI2lc/stream/init"
         }
     })
